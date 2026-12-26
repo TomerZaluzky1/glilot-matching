@@ -899,7 +899,7 @@ function legend() {
       <div><span class="num">✓</span><b>Read everything</b><br><span class="small mut">Analysed ${S.data['Meeting Notes'].length} meeting notes, ${S.data['Engagement History'].length} past intros and ${S.data['Portfolio Requests'].length} founder requests automatically.</span></div>
       <div><span class="num">✓</span><b>Filtered out the risky ones</b><br><span class="small mut">Stopped ${R.matches.filter(m => m.status === 'blocked').length} matches (asked not to be contacted, declined, wrong timing) and ${R.matches.filter(m => m.status === 'inflight').length} duplicates.</span></div>
       <div><span class="num">✓</span><b>Ranked & explained</b><br><span class="small mut">Scored every remaining match 0–100 and wrote the reasons and a personalised email draft.</span></div>
-      <div class="you"><span class="num">!</span><b>Your only step: approve</b><br><span class="small mut">Review the ${R.matches.filter(m => m.status === 'approval' && !isApproved(m.id)).length} ready drafts, approve, and export to Obert. Outcomes are tracked for you.</span></div>
+      <div class="you"><span class="num">!</span><b>Your only step: approve</b><br><span class="small mut">Review the ${R.matches.filter(m => mineM(m) && matchView(m, 'approval')).length} ready drafts, approve, and export to Obert. Outcomes are tracked for you.</span></div>
     </div>
     <details class="labels"><summary>❓ What do the colours and labels mean?</summary>
     <div class="lg">
@@ -970,6 +970,13 @@ function statusStrip() {
 }
 
 // Founder requests as a timeline board: due this month / next month / later
+// Candidate status on the founder board: follows approval, export and outcome (same source of truth as Pipeline/Outreach)
+function candChip(m) {
+  const o = (S.exportLog[extId(m)] || {}).outcome, a = S.approvals[m.id]?.state;
+  if (o) return `<span class="chip ${o === 'Declined' ? 'r' : /Meeting|Opportunity/.test(o) ? 'g' : 'b'}">${esc(o.toLowerCase())} · Obert</span>`;
+  if (m.status === 'approval') return a === 'approved' ? '<span class="chip g">approved</span>' : a === 'rejected' ? '<span class="chip r">rejected</span>' : '<span class="chip g">ready</span>';
+  return '<span class="chip b">in progress</span>';
+}
 function founderBoard() {
   const asOf = dOf(R.asOf), cur = MONTHS_EN[asOf.getMonth()].toLowerCase(), nxt = MONTHS_EN[(asOf.getMonth() + 1) % 12].toLowerCase();
   const reqs = R.requests.filter(q => !/closed|done/i.test(q.r.Status) && (!S.reqPid || (q.p && q.p.id === S.reqPid))).map(q => {
@@ -989,7 +996,7 @@ function founderBoard() {
       ${items.map(x => `<div class="rq st-${x.state}">
         <div><b>${esc(x.q.p ? x.q.p.name : x.q.r['Portfolio ID'])}</b> <span class="mut small">· ${esc(x.q.r['Request Type'])}</span></div>
         <div class="small rqd">${esc(x.q.r.Details)}</div>
-        <div class="small">${x.cands.length ? x.cands.map(m => `<div class="cand click" data-open="${m.id}"><b>${esc(m.ex.Name)}</b> (${m.score}) ${m.status === 'approval' ? '<span class="chip g">ready</span>' : '<span class="chip b">in progress</span>'}</div>`).join('') : `<span class="chip r">No match yet</span> <span class="mut">${x.q.r['Request Type'] === 'Strategic advice' ? 'Route to the advisory bench' : 'Flag for network sourcing'}</span>`}</div>
+        <div class="small">${x.cands.length ? x.cands.map(m => `<div class="cand click" data-open="${m.id}"><b>${esc(m.ex.Name)}</b> (${m.score}) ${candChip(m)}</div>`).join('') : `<span class="chip r">No match yet</span> <span class="mut">${x.q.r['Request Type'] === 'Strategic advice' ? 'Route to the advisory bench' : 'Flag for network sourcing'}</span>`}</div>
         ${(/unassigned/i.test(x.q.r.Owner) || x.age > 21 || /clarification/i.test(x.q.r.Status)) ? `<div class="flag">⚑ ${[/unassigned/i.test(x.q.r.Owner) ? 'Unassigned' : '', /clarification/i.test(x.q.r.Status) ? 'Needs clarification' : '', x.age > 21 ? x.age + ' days old' : ''].filter(Boolean).join(' · ')}</div>` : ''}
       </div>`).join('') || '<p class="mut small">Nothing here.</p>'}</div>`; }).join('')}</div></section>`;
 }
