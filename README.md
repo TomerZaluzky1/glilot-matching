@@ -37,9 +37,9 @@ Glilot's network is one of its biggest assets for the portfolio, but the knowled
 |---|---|
 | 1. Understand the notes | Each note is split into sentences and mapped to a shared taxonomy of ~14 business needs (e.g. SaaS offboarding, third-party access, ransomware readiness). Negated sentences ("Entra ID is working well") are ignored. Portfolio descriptions are mapped to the same taxonomy, which is what connects a buyer's pain to a startup. |
 | 2. Guardrails first | Deterministic checks run *before* scoring. The newest instruction wins, and expired restrictions lapse automatically. A blocked pair is never scored into the approval queue. |
-| 3. Match score (0–100) | 32% need fit (recency-weighted) + 15% role fit (vs. the company's target buyer) + 25% readiness (budget, timing, tone of the latest note), plus small boosts for VIP tier, an open founder request, a timing window opening within 45 days, a fresh external signal, and complementary products when the buyer keeps an incumbent. |
+| 3. Match score (0–100) | 32% need fit (recency-weighted) + 15% role fit (vs. the company's target buyer) + 25% readiness (budget, timing, tone of the latest note), plus small boosts for VIP tier, an open founder request (and industry fit with it), a timing window opening within 45 days, a fresh external signal, and complementary products when the buyer keeps an incumbent. |
 | 4. Task priority (0–100) | Time urgency (35) + deal value (20) + VIP tier (15) + founder demand (10) + relationship risk, i.e. days since last contact (10) + ease (10) + **overdue promise** (+15 when the executive asked us to follow up and we haven't) − ask fatigue (up to −8). Fully explainable in the UI. |
-| 5. Drafting | Drafts were generated in batch with Claude and grounded only in the notes. Each draft is tied to a hash of the notes it used, so if the notes change it is discarded and replaced by a template until regenerated. Optional live regeneration with the reviewer's own Anthropic key. |
+| 5. Drafting | Drafts were generated in batch with Claude and grounded only in the notes. Each draft is tied to a hash of the notes it used, so if the notes change it is discarded and replaced by a template until regenerated. Live regeneration with your own Anthropic key is an optional, experimental extra. |
 | 6. Approval → Obert → outcomes | Nothing leaves without an explicit approval. Export uses a stable `external_id` per executive × company, so re-exporting never creates duplicates. Outcomes feed the pipeline. |
 
 ## 5. Tech choices
@@ -82,7 +82,7 @@ Glilot's network is one of its biggest assets for the portfolio, but the knowled
 ## 10. Limitations
 - The needs taxonomy is fixed (~14 needs). A startup in an unrelated domain gets no matches until its need is added.
 - External signals are simulated.
-- Drafts are pre-generated. Live generation needs an API key and hasn't been load-tested.
+- Drafts are pre-generated. The optional live regeneration (own API key) is experimental and wasn't tested against the live API in this prototype.
 - Data and approvals live in one browser, with no multi-user sync or audit log in the prototype.
 - The keyword-based reading of notes can miss unusual phrasing. Guardrail phrases are deliberately broad, to fail safe.
 
