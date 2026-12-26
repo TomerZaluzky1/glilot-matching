@@ -222,6 +222,7 @@ button.sm{white-space:nowrap}
 .prd{position:absolute;right:0;top:34px;z-index:7;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.14);padding:10px 12px;width:430px}
 .prd>div{display:grid;grid-template-columns:110px 70px 52px 1fr;gap:8px;align-items:center;font-size:12px;padding:3px 0}
 .prd i{display:block;height:6px;background:#eef0f6;border-radius:3px;overflow:hidden}.prd i b{display:block;height:100%;background:#0000B7}
+@media(max-width:800px){.dash-head{flex-direction:column;align-items:stretch}.dh-act{text-align:left}.gsearch{max-width:none;flex-basis:100%}header.tb .asof{margin-left:0}main{max-width:100vw;overflow-x:hidden}.tasks .task{grid-template-columns:26px minmax(0,1fr)}.tact{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center}.prd{width:300px;right:auto;left:0}.flow{grid-template-columns:1fr!important}.flow .arrow,.flow>span{display:none}}
 </style>
 </head>
 <body>
@@ -729,7 +730,7 @@ function whyNow(m, prof = m ? m.prof : null) {
   return { u: out[0].u, overdue: /overdue|has been open/.test(out[0].text), text: out[0].text + (out[1] && out[1].u <= 2 ? '; ' + out[1].text.charAt(0).toLowerCase() + out[1].text.slice(1) : '') + '.' };
 }
 
-// ---------- #2 Today's top actions: dated urgency first, score only breaks ties ----------
+// ---------- My tasks today: candidate actions per executive, ranked by priority() ----------
 // ---------- Task priority (0–100): transparent, weighted, explainable ----------
 // Time urgency 35 · Deal value 20 · Relationship tier 15 · Founder demand 10 · Relationship risk 10 · Ease 10 · Ask-fatigue penalty up to −8
 function priority(x) {
@@ -1288,7 +1289,7 @@ function dataView() {
     <p class="small">${sheets.map(s => `<span class="tag">${esc(s)}: ${S.data[s].length}</span>`).join(' ')}</p>
     ${R.health.length ? R.health.map(h => `<div class="chip r">${esc(h)}</div>`).join(' ') : '<p class="small">✓ All references resolve.</p>'}
   </section>
-  <section class="card"><h2>Live AI drafting (optional)</h2>
+  <section class="card"><h2>Live AI drafting (optional, experimental)</h2>
     <p class="small">The prototype runs at zero cost without any key: drafts were batch-generated with Claude and are invalidated automatically when an executive's notes change. To regenerate drafts live, paste an Anthropic API key. It's kept in memory for this tab only and never stored.</p>
     <input id="key" type="password" placeholder="sk-ant-…" value="${esc(S.apiKey)}"><div class="actions"><button class="ghost" id="savekey">Use key for this session</button></div>
   </section>`;
@@ -1304,8 +1305,9 @@ function how() {
     <li><b>Scoring (0–100):</b> need fit (recency-weighted) 32%, buyer readiness from the latest note 25%, role fit vs. target buyer 15%, plus boosts for an open portfolio request, VIP tier, a timing window opening in the next 45 days, external signals, and "keep incumbent" buyers matched with complementary products.</li>
     <li><b>Explanation:</b> every recommendation cites the note IDs and engagement records behind it.</li>
     <li><b>Drafting:</b> personalised outreach grounded in relationship history. Drafts are AI-generated in batch and tied to a hash of the notes they used, so if notes change the draft falls back to a template until it is regenerated.</li>
-    <li><b>Why now & today's top actions:</b> every match carries one sentence on the dated trigger behind it (a follow-up they asked for, a timing window, a founder deadline, a fresh signal). The home page ranks today's top 5 actions by that urgency, not by score, and never invents urgency without a dated cue.</li>
-    <li><b>Approval → Obert → outcomes:</b> the relationship owner edits and approves. Approvals are re-checked on every data change and again right before export, so an approved intro that later hits a guardrail is withdrawn automatically. Approved items export as a JSON/CSV payload with a stable external_id (idempotent); Obert webhooks update outcomes in the funnel.</li>
+    <li><b>Why now & My tasks today:</b> every match carries one sentence on the dated trigger behind it (a follow-up they asked for, a timing window, a founder deadline, a fresh signal), and never invents urgency without a dated cue. The dashboard ranks each partner's tasks by a transparent 0–100 priority score: time urgency 35, deal value 20, VIP tier 15, founder demand 10, relationship risk 10, ease 10, +15 for an overdue promise, minus ask fatigue. Click any score to see its breakdown.</li>
+    <li><b>Human in control:</b> approve, reject or mark any task done, each with Undo. Handled items move to their own lists (Approved, Rejected, Done), and <i>Viewing as</i> scopes everything to one partner's relationships.</li>
+    <li><b>Approval → Obert → outcomes:</b> the relationship owner edits and approves. Approvals are re-checked on every data change and again right before export, so an approved intro that later hits a guardrail is withdrawn automatically. Approved items export as a JSON payload with a stable external_id (idempotent); Obert webhooks update outcomes in the funnel.</li>
   </ol>
   <h2>Design choices</h2>
   <ul>
@@ -1364,7 +1366,7 @@ function openDrawer(id, keep) {
     <div class="actions">
       <button id="approve">${a.state === 'approved' ? '✓ Approved, save edits' : 'Approve'}</button>
       <button class="ghost" id="reject">Reject</button>
-      <button class="ghost" id="regen" ${S.apiKey ? '' : 'disabled title="Add an API key in the Data tab"'}>Regenerate with Claude</button>
+      <button class="ghost" id="regen" ${S.apiKey ? '' : 'disabled title="Add an API key in Data & settings"'}>Regenerate with Claude</button>
     </div><div id="regen-msg" class="mut small"></div>` : `<p class="mut small">No outreach draft: this pair is <b>${STATUS[m.status].label.toLowerCase()}</b>.</p>`}`;
   $('#drawer').classList.add('on');
 }
